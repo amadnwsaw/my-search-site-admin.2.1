@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NovaSeek 後台管理</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset & Base */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0; padding: 24px 32px;
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #1f1f3f, #121236);
+      color: #ddd;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 2.8rem;
+      color: #7c7cff;
+      margin-bottom: 24px;
+      user-select: none;
+      letter-spacing: 0.1em;
+    }
+    /* 頁面容器 */
+    #app {
+      width: 100%;
+      max-width: 960px;
+      background: #18184a;
+      border-radius: 16px;
+      box-shadow: 0 0 30px #5749ffcc;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* 登入區 */
+    #loginSection {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    #loginSection input {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      background: #1e1e4e;
+      color: #ccc;
+      box-shadow: inset 0 0 6px #7c7cff99;
+      transition: box-shadow 0.3s;
+    }
+    #loginSection input:focus {
+      box-shadow: inset 0 0 10px #9a9affcc;
+    }
+    #loginSection button {
+      padding: 12px 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, #7c7cff, #5a5ac9);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 16px #7c7cffbb;
+      user-select: none;
+      transition: background 0.3s;
+    }
+    #loginSection button:hover {
+      background: linear-gradient(135deg, #5a5ac9, #7c7cff);
+      box-shadow: 0 0 20px #8c8cffcc;
+    }
+
+    /* 登入錯誤訊息 */
+    #loginError {
+      color: #ff5555;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* 主體頁面 */
+    #mainSection {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Tabs */
+    #tabs {
+      display: flex;
+      gap: 20px;
+      border-bottom: 2px solid #6f6fffaa;
+      user-select: none;
+    }
+    .tab {
+      padding: 12px 24px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #bbb;
+      border-radius: 12px 12px 0 0;
+      background: #232356;
+      transition: color 0.3s, background 0.3s;
+      user-select: none;
+    }
+    .tab.active {
+      background: #7c7cff;
+      color: white;
+      box-shadow: 0 4px 16px #7c7cffbb;
+    }
+
+    /* 內容區 */
+    .tab-content {
+      background: #2a2a7a;
+      border-radius: 12px;
+      padding: 20px 24px;
+      color: #ddd;
+      min-height: 320px;
+      box-shadow: 0 0 24px #6f6fffcc;
+      user-select: text;
+      overflow-y: auto;
+    }
+
+    /* 資料列表 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #ddd;
+      user-select: text;
+    }
+    table th, table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #5a5a9f;
+      text-align: left;
+      font-size: 0.95rem;
+      user-select: text;
+    }
+    table th {
+      background: #4848a8;
+      user-select: none;
+    }
+    table tr:hover {
+      background: #5a5ac9aa;
+    }
+
+    /* 表單 */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    form label {
+      font-weight: 700;
+      user-select: none;
+      font-size: 1rem;
+    }
+    form input, form textarea {
+      padding: 10px 14px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      background: #1e1e4e;
+      color: #ddd;
+      box-shadow: inset 0 0 8px #7c7cff99;
+      resize: vertical;
+      font-family: 'Roboto', sans-serif;
+    }
+    form textarea {
+      min-height: 120px;
+    }
+    form button {
+      align-self: flex-start;
+      padding: 12px 24px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      background: linear-gradient(135deg, #7c7cff, #5a5ac9);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 16px #7c7cffbb;
+      user-select: none;
+      transition: background 0.3s;
+    }
+    form button:hover {
+      background: linear-gradient(135deg, #5a5ac9, #7c7cff);
+      box-shadow: 0 0 20px #8c8cffcc;
+    }
+
+    /* 批次匯入區塊 */
+    #batchImportArea {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #batchImportArea textarea {
+      height: 140px;
+      font-family: monospace;
+      background: #1e1e4e;
+      color: #ddd;
+      padding: 12px;
+      border-radius: 10px;
+      resize: vertical;
+      box-shadow: inset 0 0 8px #7c7cff99;
+      outline: none;
+      font-size: 0.9rem;
+    }
+    #batchImportArea button {
+      align-self: flex-start;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #7c7cff, #5a5ac9);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 16px #7c7cffbb;
+      user-select: none;
+      transition: background 0.3s;
+    }
+    #batchImportArea button:hover {
+      background: linear-gradient(135deg, #5a5ac9, #7c7cff);
+      box-shadow: 0 0 20px #8c8cffcc;
+    }
+
+    /* 登出按鈕 */
+    #logoutBtn {
+      align-self: flex-end;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #550000bb;
+      color: white;
+      user-select: none;
+      box-shadow: 0 0 10px #bb4444cc;
+      transition: background 0.3s;
+    }
+    #logoutBtn:hover {
+      background: #bb2222cc;
+      box-shadow: 0 0 14px #ff5555cc;
+    }
+
+    /* 滾動條 */
+    .tab-content::-webkit-scrollbar {
+      width: 8px;
+    }
+    .tab-content::-webkit-scrollbar-track {
+      background: #1a1a4a;
+      border-radius: 12px;
+    }
+    .tab-content::-webkit-scrollbar-thumb {
+      background: #6f6fffaa;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>NovaSeek 後台管理</h1>
+
+  <div id="app">
+
+    <!-- 登入區 -->
+    <section id="loginSection">
+      <input type="email" id="loginEmail" placeholder="請輸入 Email" autocomplete="username" />
+      <input type="password" id="loginPassword" placeholder="請輸入密碼" autocomplete="current-password" />
+      <button id="loginBtn">登入</button>
+      <div id="loginError"></div>
+    </section>
+
+    <!-- 主體頁面，登入後顯示 -->
+    <section id="mainSection">
+
+      <button id="logoutBtn">登出</button>
+
+      <!-- Tab 選單 -->
+      <nav id="tabs">
+        <div class="tab active" data-tab="manage">資料管理</div>
+        <div class="tab" data-tab="add">新增資料</div>
+        <div class="tab" data-tab="batch">批次匯入</div>
+      </nav>
+
+      <!-- Tab 內容 -->
+      <div id="manage" class="tab-content">
+        <table>
+          <thead>
+            <tr>
+              <th>標題</th>
+              <th>關鍵字</th>
+              <th>內容（簡短）</th>
+              <th>建立時間</th>
+            </tr>
+          </thead>
+          <tbody id="dataList">
+            <!-- 資料列表會動態加入 -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="add" class="tab-content" style="display:none;">
+        <form id="addDataForm">
+          <label for="titleInput">標題</label>
+          <input type="text" id="titleInput" placeholder="輸入標題" required />
+
+          <label for="keywordsInput">關鍵字（請用逗號分隔）</label>
+          <input type="text" id="keywordsInput" placeholder="例如：鬼滅,動漫,角色" required />
+
+          <label for="contentInput">內容</label>
+          <textarea id="contentInput" placeholder="輸入內容描述" required></textarea>
+
+          <button type="submit">新增資料</button>
+        </form>
+      </div>
+
+      <div id="batch" class="tab-content" style="display:none;">
+        <div id="batchImportArea">
+          <label for="batchTextarea">批次匯入 JSON 陣列格式（每筆物件需包含 title, keywords(陣列), content）</label>
+          <textarea id="batchTextarea" placeholder='[{"title":"標題1","keywords":["關鍵字1","關鍵字2"],"content":"內容描述1"}, {...}]'></textarea>
+          <button id="batchImportBtn">批次匯入資料</button>
+          <small>注意：匯入資料會加入 Firestore，請確認格式正確。</small>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+    } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      getDocs,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-firestore.js";
+
+    // Firebase 配置（請換成你的）
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7K4x1Di_xUaVt7MF08LfumJxc10dqa3c",
+      authDomain: "sample-firebase-ai-app-df21b.firebaseapp.com",
+      projectId: "sample-firebase-ai-app-df21b",
+      storageBucket: "sample-firebase-ai-app-df21b.firebasestorage.app",
+      messagingSenderId: "762970139210",
+      appId: "1:762970139210:web:149e9ab5e9593a484cd4b3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // DOM 元素
+    const loginSection = document.getElementById('loginSection');
+    const mainSection = document.getElementById('mainSection');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginError = document.getElementById('loginError');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const tabs = document.querySelectorAll('#tabs .tab');
+    const dataList = document.getElementById('dataList');
+
+    const addDataForm = document.getElementById('addDataForm');
+    const titleInput = document.getElementById('titleInput');
+    const keywordsInput = document.getElementById('keywordsInput');
+    const contentInput = document.getElementById('contentInput');
+
+    const batchTextarea = document.getElementById('batchTextarea');
+    const batchImportBtn = document.getElementById('batchImportBtn');
+
+    // 登入事件
+    loginBtn.addEventListener('click', async () => {
+      loginError.textContent = '';
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value;
+      if (!email || !password) {
+        loginError.textContent = '請輸入 Email 與密碼';
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        loginError.textContent = "登入失敗：" + error.message;
+      }
+    });
+
+    // 登出事件
+    logoutBtn.addEventListener('click', async () => {
+      await signOut(auth);
+    });
+
+    // 監聽登入狀態變化
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        loginSection.style.display = 'none';
+        mainSection.style.display = 'flex';
+        loadData();
+      } else {
+        loginSection.style.display = 'flex';
+        mainSection.style.display = 'none';
+        dataList.innerHTML = '';
+      }
+    });
+
+    // 切換 Tab
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelector('#tabs .active').classList.remove('active');
+        tab.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(tc => {
+          tc.style.display = 'none';
+        });
+        const selected = tab.dataset.tab;
+        document.getElementById(selected).style.display = 'block';
+      });
+    });
+
+    // 讀取資料
+    async function loadData() {
+      dataList.innerHTML = '<tr><td colspan="4">讀取中...</td></tr>';
+      try {
+        const q = query(collection(db, 'aiSearchData'), orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+        if (snapshot.empty) {
+          dataList.innerHTML = '<tr><td colspan="4">目前無資料</td></tr>';
+          return;
+        }
+        dataList.innerHTML = '';
+        snapshot.forEach(doc => {
+          const d = doc.data();
+          const created = d.createdAt ? d.createdAt.toDate().toLocaleString() : '';
+          dataList.innerHTML += `
+            <tr>
+              <td>${escapeHtml(d.title)}</td>
+              <td>${Array.isArray(d.keywords) ? d.keywords.join(', ') : ''}</td>
+              <td>${escapeHtml(d.content).slice(0, 60)}...</td>
+              <td>${created}</td>
+            </tr>
+          `;
+        });
+      } catch (e) {
+        dataList.innerHTML = '<tr><td colspan="4">讀取資料失敗</td></tr>';
+        console.error(e);
+      }
+    }
+
+    // 新增資料表單送出
+    addDataForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const keywordsRaw = keywordsInput.value.trim();
+      const content = contentInput.value.trim();
+      if (!title || !keywordsRaw || !content) {
+        alert('請完整填寫所有欄位');
+        return;
+      }
+      const keywords = keywordsRaw.split(',').map(s => s.trim()).filter(s => s.length > 0);
+      try {
+        await addDoc(collection(db, 'aiSearchData'), {
+          title,
+          keywords,
+          content,
+          createdAt: serverTimestamp()
+        });
+        alert('新增成功');
+        addDataForm.reset();
+        loadData();
+        // 自動切回資料管理 Tab
+        document.querySelector('#tabs .active').classList.remove('active');
+        tabs[0].classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(tc => {
+          tc.style.display = 'none';
+        });
+        document.getElementById('manage').style.display = 'block';
+      } catch (error) {
+        alert('新增失敗：' + error.message);
+      }
+    });
+
+    // 批次匯入事件
+    batchImportBtn.addEventListener('click', async () => {
+      const raw = batchTextarea.value.trim();
+      if (!raw) {
+        alert('請貼上 JSON 陣列資料');
+        return;
+      }
+      let dataArray;
+      try {
+        dataArray = JSON.parse(raw);
+        if (!Array.isArray(dataArray)) throw new Error('資料不是陣列格式');
+      } catch (e) {
+        alert('JSON 格式錯誤：' + e.message);
+        return;
+      }
+      // 批次寫入 Firestore
+      try {
+        const batchPromises = dataArray.map(item => {
+          if (!item.title || !item.keywords || !item.content) {
+            throw new Error('每筆資料需包含 title, keywords(陣列), content');
+          }
+          if (!Array.isArray(item.keywords)) {
+            throw new Error('keywords 必須為陣列');
+          }
+          return addDoc(collection(db, 'aiSearchData'), {
+            title: item.title,
+            keywords: item.keywords,
+            content: item.content,
+            createdAt: serverTimestamp()
+          });
+        });
+        await Promise.all(batchPromises);
+        alert('批次匯入成功，已新增 ' + dataArray.length + ' 筆資料');
+        batchTextarea.value = '';
+        loadData();
+        // 自動切回資料管理 Tab
+        document.querySelector('#tabs .active').classList.remove('active');
+        tabs[0].classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(tc => {
+          tc.style.display = 'none';
+        });
+        document.getElementById('manage').style.display = 'block';
+      } catch (err) {
+        alert('批次匯入失敗：' + err.message);
+      }
+    });
+
+    // 防 XSS
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+
+</body>
+</html>
